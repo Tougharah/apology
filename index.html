@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>I'm Sorry, Mira ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "Segoe UI", cursive;
+      background: linear-gradient(135deg, #ffe6f0, #fff);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 30px;
+      color: #ff4d6d;
+      font-size: 2.5rem;
+    }
+
+    p {
+      font-size: 1.2rem;
+      color: #444;
+      max-width: 600px;
+      margin: 10px auto 20px;
+      transition: 0.5s;
+    }
+
+    #loveText {
+      font-size: 2rem;
+      color: #ff4d6d;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .kittens {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .kittens img {
+      width: 220px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    button {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff4d6d, #ff85a1);
+      color: white;
+      box-shadow: 0 10px 25px rgba(255,77,109,0.4);
+    }
+
+    #noBtn {
+      background: #ddd;
+      color: #666;
+      cursor: default;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    #bg {
+      z-index: 0;
+    }
+
+    #fireworks {
+      z-index: 2;
+    }
+
+    .ui {
+      position: relative;
+      z-index: 3;
+    }
+
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 24px;
+      animation: floatUp 4s linear forwards;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh);
+        opacity: 0;
+      }
+    }
+
+    .kitten:hover { transform: scale(1.08) rotate(-2deg); filter: saturate(1.1); }
+    .pulse { animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)} }
+    /* animated gradient */
+    body { background-size: 400% 400%; animation: gradientShift 12s ease infinite; }
+    @keyframes gradientShift { 0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%} }
+
+    /* modal for kitten enlarge */
+    .modal { position: fixed; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,0.6); z-index: 10; }
+    .modal img { max-width: 90vw; max-height: 90vh; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .kitten { cursor: pointer; transition: transform .25s ease; }
+
+    /* envelope styles */
+    .envelope { position: fixed; width: 54px; height: 68px; background: linear-gradient(135deg, #fff4e6, #fff9f0); border: 2px solid #ff6b9d; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: float 3.5s ease-in-out infinite; z-index: 5; transition: transform .3s; }
+    .envelope:hover { transform: scale(1.12) rotate(2deg); filter: drop-shadow(0 6px 20px rgba(255,107,157,0.5)); }
+    .envelope.opened { animation: none; }
+    @keyframes envelopePulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+    .envelope.new { animation: envelopePulse 0.6s ease-in-out !important; }
+
+    /* envelope message modal */
+    .envelope-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); z-index: 11; }
+    .envelope-content { background: linear-gradient(135deg, #fff9f0, #fff4e6); border: 3px solid #ff6b9d; border-radius: 12px; padding: 40px; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes popIn { 0%{transform: scale(0.3) rotate(-20deg); opacity:0} 100%{transform: scale(1) rotate(0deg); opacity:1} }
+    .envelope-content h2 { color: #ff4d6d; margin-top: 0; font-size: 1.8rem; }
+    .envelope-content p { color: #555; font-size: 1.1rem; line-height: 1.6; }
+    .envelope-content .close-btn { background: #ff6b9d; color: white; border: none; padding: 10px 25px; border-radius: 20px; cursor: pointer; font-size: 1rem; margin-top: 20px; transition: background 0.3s; }
+    .envelope-content .close-btn:hover { background: #ff4d6d; }
+  </style>
+</head>
+<body>
+  <div class="ui">
+    <h1 id="title">I'm really sorry, Mira 🥺💖</h1>
+    <p id="message">I know I hurt you… so I brought kittens. Please forgive me 😿</p>
+
+    <div id="loveText" class="pulse">I love you endlessly ❤️</div>
+
+    <div class="kittens">
+      <img class="kitten" src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" alt="kitten 3" />
+   </div>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes 💕</button>
+      <button id="noBtn">No</button>
+      <button id="soundToggle" aria-pressed="false">🔊</button>
+    </div>
+  </div>
+
+  <canvas id="bg"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <!-- Envelopes -->
+  <div class="envelope new" data-envelope="1" style="top: 10%; left: 8%; transform: rotate(45deg);">💌</div>
+  <div class="envelope new" data-envelope="2" style="top: 45%; right: 12%; transform: rotate(75deg);">💌</div>
+  <div class="envelope new" data-envelope="3" style="bottom: 15%; left: 22%; transform: rotate(-45deg);">💌</div>
+
+  <!-- Sounds -->
+  <audio id="meow" src="https://assets.mixkit.co/sfx/preview/mixkit-cat-meow-119.mp3"></audio>
+  <audio id="music" src="https://assets.mixkit.co/music/preview/mixkit-romantic-piano-melody-317.mp3" loop></audio>
+
+  <script>
+    // Canvases
+    const bg = document.getElementById('bg');
+    const fw = document.getElementById('fireworks');
+    const bgCtx = bg.getContext('2d');
+    const ctx = fw.getContext('2d');
+    function resize() { bg.width = fw.width = window.innerWidth; bg.height = fw.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    // Background twinkling stars
+    const stars = Array.from({length: 120}).map(()=>({
+      x: Math.random()*bg.width, y: Math.random()*bg.height, r: Math.random()*1.8+0.3, a: Math.random(), s: Math.random()*0.02+0.005
+    }));
+    function drawStars(){
+      bgCtx.clearRect(0,0,bg.width,bg.height);
+      for(const s of stars){
+        s.a += s.s; if(s.a>1){ s.a=0; s.x=Math.random()*bg.width; s.y=Math.random()*bg.height; }
+        bgCtx.beginPath(); bgCtx.globalAlpha = s.a; bgCtx.fillStyle = '#fff'; bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2); bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+    }
+
+    // Particles (fireworks/confetti/hearts)
+    const parts = [];
+    function spawnFire(x,y,kind='spark'){ for(let i=0;i<60;i++){ parts.push({x,y, vx:(Math.random()-0.5)*6, vy:(Math.random()-0.9)*6, life:80+Math.random()*40, color:`hsl(${Math.random()*360},90%,60%)`, r:2+Math.random()*3, kind }) } }
+    function spawnConfetti(x,y){ for(let i=0;i<40;i++){ parts.push({x,y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.8)*6,life:80+Math.random()*40,color:`hsl(${Math.random()*60+300},80%,60%)`,r:4,kind:'conf'}) } }
+
+    function animate(){
+      drawStars();
+      ctx.clearRect(0,0,fw.width,fw.height);
+      for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.life--; if(p.kind==='conf'){ ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.r,p.r*1.6) } else { ctx.beginPath(); ctx.fillStyle=p.color; ctx.globalAlpha = Math.max(0, p.life/120); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1 } if(p.life<=0) parts.splice(i,1); }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // hearts that follow the mouse briefly
+    let lastMouse = {x:0,y:0};
+    window.addEventListener('mousemove', e=>{
+      lastMouse.x=e.clientX; lastMouse.y=e.clientY;
+      if(Math.random()<0.15){ parts.push({x:e.clientX,y:e.clientY,vx:(Math.random()-0.5)*2,vy:-2,life:40,color:'#ff6b9a',r:6,kind:'heart'}) }
+    });
+
+    // typing effect
+    function typeText(el, text, speed=30){ el.innerText=''; let i=0; const t=setInterval(()=>{ el.innerText += text[i++]||''; if(i>text.length){ clearInterval(t); } }, speed); }
+    const title = document.getElementById('title'); const message = document.getElementById('message');
+    typeText(title, "I'm really sorry, Mira 🥺💖", 40);
+    setTimeout(()=> typeText(message, 'I know I hurt you… so I brought kittens. Please forgive me 😿', 28), 800);
+
+    // No button dodge behavior
+    const no = document.getElementById('noBtn'); const yes = document.getElementById('yesBtn');
+    const btnWrap = document.querySelector('.buttons');
+    function moveNo(){ const rect = btnWrap.getBoundingClientRect(); const w = rect.width, h = rect.height; const x = Math.random()*(window.innerWidth-120); const y = rect.top + (Math.random()-0.5)*60; no.style.transform = `translate(${x - no.offsetLeft}px, ${y - rect.top}px)`; }
+    no.addEventListener('mouseenter', ()=>{ moveNo(); spawnConfetti(Math.random()*fw.width, Math.random()*fw.height*0.6); });
+
+    // Sound toggle
+    const music = document.getElementById('music'); const meow = document.getElementById('meow');
+    const soundToggle = document.getElementById('soundToggle');
+    soundToggle.addEventListener('click', ()=>{
+      if(music.paused){ music.play(); soundToggle.innerText='🔊'; soundToggle.setAttribute('aria-pressed','true') } else { music.pause(); soundToggle.innerText='🔈'; soundToggle.setAttribute('aria-pressed','false') }
+    });
+
+    // Yes button action — play sounds and show confetti + fireworks
+    let active = false;
+    yes.addEventListener('click', ()=>{
+      if(active) return; active = true; meow.play(); music.play();
+      document.getElementById('loveText').style.opacity = 1;
+      message.innerText = 'Thank you for forgiving me, Miranda 💖';
+      const start = Date.now();
+      const interval = setInterval(()=>{ spawnFire(Math.random()*fw.width, Math.random()*fw.height*0.6); spawnConfetti(Math.random()*fw.width, Math.random()*fw.height*0.5); }, 300);
+      setTimeout(()=>{ clearInterval(interval); active=false }, 25000);
+    });
+
+    // small helper: trigger a big heart burst when double-clicking background
+    window.addEventListener('dblclick', (e)=>{ spawnFire(e.clientX, e.clientY,'heart'); for(let i=0;i<6;i++){ spawnConfetti(e.clientX+Math.random()*60-30, e.clientY+Math.random()*60-30) } });
+
+    // keyboard: press f to toggle fullscreen
+    window.addEventListener('keydown', ev=>{ if(ev.key==='f'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } });
+
+  </script>
+
+  <script>
+    // Extra dynamics: continuous hearts, parallax, kitten modal, stronger no-button dodge
+    // continuous hearts
+    const heartInterval = setInterval(()=>{ if(Math.random()>0.2) spawnHeart(); }, 900);
+
+    // parallax slight movement of UI based on mouse
+    document.addEventListener('mousemove', e=>{
+      const x = (e.clientX/window.innerWidth - 0.5) * 12; const y = (e.clientY/window.innerHeight - 0.5) * 8;
+      const ui = document.querySelector('.ui'); if(ui) ui.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // kitten interactions: hover meow, click to open modal
+    document.querySelectorAll('.kitten').forEach(img=>{
+      img.addEventListener('mouseenter', ()=>{ try{ const a = meow.cloneNode(); a.volume = 0.7; a.play(); }catch(e){} img.style.transform='scale(1.09) rotate(-1deg)'; });
+      img.addEventListener('mouseleave', ()=>{ img.style.transform=''; });
+      img.addEventListener('click', ()=>{
+        const modal = document.createElement('div'); modal.className='modal'; const big = document.createElement('img'); big.src = img.src; modal.appendChild(big);
+        modal.addEventListener('click', ()=> modal.remove()); document.body.appendChild(modal);
+        try{ const a = meow.cloneNode(); a.volume = 0.9; a.play(); }catch(e){}
+      });
+    });
+
+    // make No button more aggressive (runs away, also on click)
+    let noCooldown = false;
+    function moveNoAggressive(){ if(noCooldown) return; noCooldown=true; moveNo(); spawnFire(Math.random()*fw.width, Math.random()*fw.height*0.6); setTimeout(()=>{ noCooldown=false; }, 500); }
+    no.addEventListener('mouseenter', moveNoAggressive);
+    no.addEventListener('click', moveNoAggressive);
+
+    // yes hover -> quick confetti burst
+    yes.addEventListener('mouseenter', ()=>{ for(let i=0;i<6;i++) spawnConfetti(Math.random()*fw.width, Math.random()*fw.height*0.6); });
+
+    // small cursor trail sparkle (lighter than existing hearts)
+    window.addEventListener('mousemove', e=>{ if(Math.random()<0.25){ parts.push({x:e.clientX,y:e.clientY,vx:(Math.random()-0.5)*1.2,vy:(Math.random()-0.8)*1.2,life:30,color:'#fff',r:1.6,kind:'spark'}) } });
+
+    // Envelope interactions
+    const envelopeMessages = {
+      1: { title: '💭 A Thought For You', message: 'Every moment I spend thinking about you reminds me how much you mean to me. I wish I could turn back time and make things right.' },
+      2: { title: '💖 My Heart', message: 'My heart belongs to you, now and always. I promise to be better, to listen more, and to love you with all that I am.' },
+      3: { title: '🌹 Forever Yours', message: 'You are my greatest treasure, my inspiration, my everything. Thank you for giving me another chance to show you true love.' }
+    };
+
+    document.querySelectorAll('.envelope').forEach(env => {
+      env.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const envNum = env.getAttribute('data-envelope');
+        const msg = envelopeMessages[envNum];
+        const modal = document.createElement('div');
+        modal.className = 'envelope-modal';
+        modal.innerHTML = `<div class="envelope-content"><h2>${msg.title}</h2><p>${msg.message}</p><button class="close-btn">Close 💕</button></div>`;
+        modal.querySelector('.close-btn').addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+        document.body.appendChild(modal);
+        spawnConfetti(e.clientX, e.clientY);
+        for(let i=0; i<4; i++) spawnFire(e.clientX + Math.random()*60-30, e.clientY + Math.random()*60-30);
+      });
+    });
+
+  </script>
+
+</body>
+</html>
